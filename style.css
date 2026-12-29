@@ -1,3 +1,10 @@
+/* Scape "ivory and vermilion" theme.
+   Mirrors lib/theme.ts in the main site. docs.json sets the accent, page
+   background and fonts; everything it can't express is here.
+
+   Mintlify documents data-layout-item selectors; ids and data-component-part
+   are used where the almond theme renders no documented hook. */
+
 @font-face {
   font-family: 'Orbitron';
   font-style: normal;
@@ -6,180 +13,52 @@
   src: url('/fonts/orbitron-bold-latin.woff2') format('woff2');
 }
 
+/* ---------- Tokens: the only place colors are defined ----------
+   RGB channels rather than hex, because Mintlify's own --gray-* variables
+   take channels and are remapped onto these below. */
 :root {
-  --default-border-color: var(--gray-200);
+  --scape-page: 11 15 16; /* #0B0F10 */
+  --scape-card: 22 24 26; /* #16181A */
+  --scape-border: 44 48 51; /* #2C3033 */
+  --scape-text: 244 239 230; /* #F4EFE6 ivory */
+  --scape-text-secondary: 201 214 211; /* #C9D6D3 */
+  --scape-text-muted: 154 168 165; /* #9AA8A5 */
+  --scape-text-faint: 111 124 121; /* #6F7C79 decorative only */
+  --scape-accent: 255 122 82; /* #FF7A52 */
+  --scape-accent-muted: 173 66 40; /* #AD4228 fill only */
+  --scape-positive: 61 214 140; /* #3DD68C */
+  --scape-danger: 229 72 77; /* #E5484D */
+  --scape-light: 255 255 255; /* translucent glass surfaces only */
+
+  --scape-radius: 10px;
+  --scape-radius-lg: 14px;
+
+  /* Raleway ships in 400 and 700 only */
+  --font-weight-medium: 400;
+  --font-weight-semibold: 700;
 }
 
-.dark {
-  --default-border-color: var(--gray-800);
+/* Mintlify tints its grays with the primary color; use ours instead.
+   (.dark is always on: docs.json locks the site to dark.) */
+html.dark:root {
+  color-scheme: dark;
+  background-color: rgb(var(--scape-page)) !important;
+
+  --gray-50: var(--scape-text);
+  --gray-100: var(--scape-text);
+  --gray-200: var(--scape-text);
+  --gray-300: var(--scape-text-secondary);
+  --gray-400: var(--scape-text-muted);
+  --gray-500: var(--scape-text-muted);
+  --gray-600: var(--scape-text-faint);
+  --gray-700: var(--scape-border);
+  --gray-800: var(--scape-border);
+  --gray-900: var(--scape-card);
+  --gray-950: var(--scape-page);
+  --default-border-color: var(--scape-border);
 }
 
-#sidebar .nav-dropdown-trigger {
-  border: none !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  padding-left: 0.375rem;
-}
-
-#sidebar .nav-dropdown-trigger:hover {
-  background-color: rgb(0 0 0 / 0.04) !important;
-}
-
-.dark #sidebar .nav-dropdown-trigger:hover {
-  background-color: rgb(255 255 255 / 0.06) !important;
-}
-
-#sidebar .nav-dropdown-trigger .nav-dropdown-item-icon {
-  border: none !important;
-  background: transparent !important;
-  height: auto !important;
-  width: auto !important;
-  padding: 0 !important;
-}
-
-.nav-dropdown-content {
-}
-
-.nav-dropdown-content .nav-dropdown-item {
-}
-
-.nav-dropdown-content .nav-dropdown-item-icon {
-  border: none !important;
-  background: transparent !important;
-  height: auto !important;
-  width: auto !important;
-  padding: 0 !important;
-}
-
-.nav-dropdown-content .nav-dropdown-item-description {
-  display: none !important;
-}
-
-#sidebar .nav-anchor span {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-}
-
-body:has([data-product-guide-index]) #sidebar a.nav-anchor[href='/'] {
-  color: rgb(var(--primary)) !important;
-  font-weight: 600 !important;
-}
-
-body:has([data-product-guide-index]) #sidebar a.nav-anchor[href='/'] span {
-  color: inherit !important;
-}
-
-body:has([data-product-guide-index]) #sidebar a.nav-anchor[href='/'] svg {
-  background-color: rgb(var(--primary)) !important;
-}
-
-.dark body:has([data-product-guide-index]) #sidebar a.nav-anchor[href='/'] {
-  color: rgb(var(--primary-light)/var(--tw-text-opacity,1)) !important;
-}
-
-.dark body:has([data-product-guide-index]) #sidebar a.nav-anchor[href='/'] svg {
-  background-color: rgb(var(--primary-light)/var(--tw-text-opacity,1)) !important;
-}
-
-:is(#content-area[data-current-path='/'], [data-current-path='/'] #content-area):has([data-product-guide-index]) {
-  background: transparent !important;
-  padding: 0 !important;
-}
-
-:is(#content-area[data-current-path='/'], [data-current-path='/'] #content-area):has([data-product-guide-index]) > div:first-child {
-  background: transparent !important;
-  padding-right: 0 !important;
-  padding-bottom: 0 !important;
-  padding-left: 0 !important;
-}
-
-[data-product-guide-index] a:not(.product-guide-feature-card) {
-  background-color: #fafafa !important;
-}
-
-.dark [data-product-guide-index] a:not(.product-guide-feature-card) {
-  background-color: #09090b !important;
-}
-
-.product-guide-feature-card {
-  grid-column: 1 / -1;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  min-height: 260px;
-  background: url('/images/sample-feature-light.png') center / cover no-repeat !important;
-  border: none !important;
-  box-shadow: none !important;
-  color: white !important;
-  .dark & {
-    background-image: url('/images/sample-feature-dark.png') !important;
-  }
-}
-
-.product-guide-feature-card > div {
-  display: flex !important;
-  flex: 1;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-}
-
-.product-guide-feature-card :is(h2, h3, p, span, svg) {
-  color: white !important;
-}
-
-.product-guide-feature-card :is(svg, [class*='icon']) {
-  background-color: white !important;
-  width: 2em !important;
-  height: 2em !important;
-  margin-top: 2px;
-}
-
-.product-guide-feature-card-title {
-  font-size: 1.2em;
-  font-weight: 500;
-}
-
-.product-guide-feature-card :is(h2, h3, p, span, svg).product-guide-feature-card-description {
-  font-size: 1.05em;
-  font-weight: 400;
-  color: rgb(var(--gray-50) / 62.5%) !important;
-  .dark & {
-    color: rgb(var(--gray-50) / 50%) !important;
-  }
-}
-
-img.nav-logo {
-  max-width: 36px;
-  height: auto;
-}
-
-/* Navbar primary CTA — Scape teal accent */
-#navbar a[href="https://scape.exchange"],
-header a[href="https://scape.exchange"],
-a.navbar-primary-button,
-.navbar-cta {
-  background-color: #00AB9B !important;
-  border-color: #00AB9B !important;
-  color: #000 !important;
-}
-
-#navbar a[href="https://scape.exchange"]:hover,
-header a[href="https://scape.exchange"]:hover,
-a.navbar-primary-button:hover,
-.navbar-cta:hover {
-  background-color: #00796A !important;
-  border-color: #00796A !important;
-  color: #ffffff !important;
-}
-
-/* ============================================================
-   Fonts: Raleway sitewide, Orbitron for the SCAPE wordmark
-   (Google Fonts @import is at the top of this file — required
-   by CSS spec, must precede all other rules)
-   ============================================================ */
+/* ---------- Type ---------- */
 
 html,
 body,
@@ -190,32 +69,291 @@ select {
   font-family: 'Raleway', system-ui, -apple-system, sans-serif !important;
 }
 
-/* "SCAPE" wordmark injected next to the logo image. Targets the
-   logo's parent link via :has(); covers a few wrapper variants
-   in case Mintlify renames the container class. */
-a:has(> img.nav-logo)::after,
-a:has(img.nav-logo)::after,
-.nav-logo-container::after {
-  content: 'SCAPE';
-  font-family: 'Orbitron', sans-serif !important;
+html .prose {
+  --tw-prose-body: rgb(var(--scape-text-secondary));
+  --tw-prose-headings: rgb(var(--scape-text));
+  --tw-prose-lead: rgb(var(--scape-text-secondary));
+  --tw-prose-links: rgb(var(--scape-accent));
+  --tw-prose-bold: rgb(var(--scape-text));
+  --tw-prose-counters: rgb(var(--scape-text-muted));
+  --tw-prose-bullets: rgb(var(--scape-text-faint));
+  --tw-prose-hr: rgb(var(--scape-border));
+  --tw-prose-quotes: rgb(var(--scape-text));
+  --tw-prose-quote-borders: rgb(var(--scape-border));
+  --tw-prose-captions: rgb(var(--scape-text-muted));
+  --tw-prose-code: rgb(var(--scape-text));
+  --tw-prose-th-borders: rgb(var(--scape-border));
+  --tw-prose-td-borders: rgb(var(--scape-border));
+}
+
+#content,
+#content .prose,
+#header .prose {
+  color: rgb(var(--scape-text-secondary));
+}
+
+#page-title,
+#content :is(h1, h2, h3, h4, h5, h6),
+#content :is([data-component-part='step-title'], [data-component-part='card-title']) {
+  color: rgb(var(--scape-text));
   font-weight: 700 !important;
-  color: #000000;
-  font-size: 1.15rem;
-  letter-spacing: 0.08em;
-  margin-left: 0.6rem;
-  vertical-align: middle;
-  line-height: 1;
+  letter-spacing: -0.025em;
 }
 
-.dark a:has(> img.nav-logo)::after,
-.dark a:has(img.nav-logo)::after,
-.dark .nav-logo-container::after {
-  color: #ffffff;
+strong,
+b {
+  font-weight: 700 !important;
 }
 
-/* Make sure the logo link is a flex row so the icon + text align */
-a:has(> img.nav-logo),
-a:has(img.nav-logo) {
+::placeholder {
+  color: rgb(var(--scape-text-muted)) !important;
+  opacity: 1;
+}
+
+/* Mintlify also uses its border-weight grays for small text (mostly in
+   search), where they would fail AA. */
+[class~='dark:text-gray-600'],
+[class~='dark:text-gray-700'] {
+  color: rgb(var(--scape-text-muted));
+}
+
+/* Links */
+#content a.link {
+  color: rgb(var(--scape-accent));
+  border-bottom-color: rgb(var(--scape-accent) / 0.4) !important;
+}
+
+#content a.link:hover {
+  border-bottom-color: rgb(var(--scape-accent)) !important;
+}
+
+/* ---------- Logo and wordmark ---------- */
+
+img.nav-logo {
+  max-width: 36px;
+  height: auto;
+}
+
+a:has(> img.nav-logo) {
   display: inline-flex !important;
   align-items: center;
+}
+
+a:has(> img.nav-logo)::after {
+  content: 'SCAPE';
+  margin-left: 0.6rem;
+  color: rgb(var(--scape-text));
+  font-family: 'Orbitron', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+}
+
+/* ---------- Page frame and navigation ---------- */
+
+#almond-background-color {
+  background-color: rgb(var(--scape-page)) !important;
+}
+
+#content-container {
+  border-color: rgb(var(--scape-border) / 0.6) !important;
+  border-radius: var(--scape-radius-lg);
+}
+
+[data-layout-item='sidebar'] .sidebar-title {
+  font-weight: 700;
+}
+
+[data-layout-item='sidebar'] li a,
+[data-layout-item='search-entry'] {
+  border-radius: var(--scape-radius);
+}
+
+/* ---------- Buttons ---------- */
+
+#topbar-cta-button a {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgb(var(--scape-accent) / 0.45);
+  border-radius: var(--scape-radius-lg);
+  background: linear-gradient(
+    135deg,
+    rgb(var(--scape-accent-muted)),
+    color-mix(in oklch, rgb(var(--scape-accent-muted)) 82%, black)
+  );
+  transition: border-color 0.2s ease;
+}
+
+#topbar-cta-button a:hover {
+  border-color: rgb(var(--scape-accent) / 0.75);
+  opacity: 1;
+}
+
+#topbar-cta-button a span {
+  color: rgb(var(--scape-text));
+  font-weight: 700;
+}
+
+/* Copy page: one glass button in two halves */
+#page-context-menu button {
+  border-color: rgb(var(--scape-light) / 0.15);
+  background: linear-gradient(135deg, rgb(var(--scape-light) / 0.08), rgb(var(--scape-light) / 0.02));
+  color: rgb(var(--scape-text));
+  backdrop-filter: blur(14px);
+}
+
+#page-context-menu button:hover {
+  background: rgb(var(--scape-light) / 0.1);
+}
+
+#page-context-menu button:first-child {
+  border-radius: var(--scape-radius-lg) 0 0 var(--scape-radius-lg);
+}
+
+#page-context-menu button:last-child {
+  border-radius: 0 var(--scape-radius-lg) var(--scape-radius-lg) 0;
+}
+
+/* ---------- Cards, code, callouts ---------- */
+
+#content .card {
+  border-color: rgb(var(--scape-border) / 0.6);
+  border-radius: var(--scape-radius-lg);
+  background-color: rgb(var(--scape-card));
+}
+
+#content a.card:hover {
+  border-color: rgb(var(--scape-accent) / 0.45);
+}
+
+/* Icons stay quiet so the accent keeps its meaning */
+#content [data-component-part='card-icon'] svg {
+  background-color: rgb(var(--scape-text-muted));
+}
+
+.code-block {
+  border-color: rgb(var(--scape-border) / 0.6);
+  border-radius: var(--scape-radius);
+}
+
+.code-block :is([data-component-part='code-block-root'], pre) {
+  --shiki-dark-bg: rgb(var(--scape-card)) !important;
+  border-radius: var(--scape-radius);
+  background-color: rgb(var(--scape-card)) !important;
+}
+
+/* Fade behind the copy button; Mintlify sets its color inline */
+.code-block [data-fade-overlay] {
+  --fade-color-dark: rgb(var(--scape-card)) !important;
+}
+
+#content :not(pre) > code:not([language]) {
+  border-radius: 6px;
+  background-color: rgb(var(--scape-card));
+  color: rgb(var(--scape-text));
+}
+
+.callout {
+  --callout-icon: var(--scape-text-muted);
+  border-color: rgb(var(--scape-border)) !important;
+  border-radius: var(--scape-radius);
+  background-color: rgb(var(--scape-card)) !important;
+}
+
+.callout[data-callout-type='warning'] {
+  --callout-icon: var(--scape-accent);
+}
+
+.callout:is([data-callout-type='tip'], [data-callout-type='check']) {
+  --callout-icon: var(--scape-positive);
+}
+
+.callout[data-callout-type='danger'] {
+  --callout-icon: var(--scape-danger);
+}
+
+.callout [data-component-part='callout-icon'] svg {
+  color: rgb(var(--callout-icon)) !important;
+}
+
+.callout [data-component-part='callout-content'] {
+  color: rgb(var(--scape-text-secondary)) !important;
+}
+
+/* Mintlify forces currentColor on these from inside a cascade layer, which
+   beats !important here; the text fill sits above color. */
+.callout [data-component-part='callout-content'] :is(strong, code) {
+  -webkit-text-fill-color: rgb(var(--scape-text));
+}
+
+.callout [data-component-part='callout-content'] a {
+  -webkit-text-fill-color: rgb(var(--scape-accent));
+}
+
+/* ---------- Popovers ---------- */
+
+[role='menu'],
+[role='listbox'],
+[role='tooltip'] {
+  border-color: rgb(var(--scape-border)) !important;
+  border-radius: var(--scape-radius) !important;
+  background-color: rgb(var(--scape-card)) !important;
+}
+
+/* ---------- Tables ---------- */
+
+#content table {
+  color: rgb(var(--scape-text));
+}
+
+/* On the cells, because Mintlify sets this property there */
+#content :is(th, td) {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+#content thead th {
+  padding: 0.65rem 0.85rem;
+  background-color: rgb(var(--scape-card));
+  color: rgb(var(--scape-text));
+  font-weight: 700;
+}
+
+#content thead th:first-child {
+  border-top-left-radius: var(--scape-radius);
+}
+
+#content thead th:last-child {
+  border-top-right-radius: var(--scape-radius);
+}
+
+#content tbody td {
+  padding: 0.65rem 0.85rem;
+}
+
+/* ---------- Focus and motion ---------- */
+
+:focus-visible {
+  outline: 2px solid rgb(var(--scape-accent)) !important;
+  outline-offset: 2px !important;
+}
+
+/* Scroll containers clip an outer ring here */
+:is([data-layout-item='sidebar'], [role='dialog'], [role='tablist'], [role='menu'], .code-block) :focus-visible {
+  outline-offset: -2px !important;
+}
+
+::selection {
+  background-color: rgb(var(--scape-accent-muted));
+  color: rgb(var(--scape-text));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

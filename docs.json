@@ -4,21 +4,32 @@
   "name": "SCAPE",
   "description": "Step-by-step guides for every product—platform setup, analytics, and integrations in one place.",
   "colors": {
-    "primary": "#00AB9B",
-    "light": "#40D1BF",
-    "dark": "#00796A"
+    "primary": "#FF7A52",
+    "light": "#FF7A52",
+    "dark": "#AD4228"
+  },
+  "appearance": {
+    "default": "dark",
+    "strict": true
+  },
+  "background": {
+    "color": {
+      "light": "#0B0F10",
+      "dark": "#0B0F10"
+    }
   },
   "favicon": "/logo/scape-icon.png",
   "icons": {
     "library": "lucide"
   },
   "styling": {
-    "eyebrows": "breadcrumbs"
+    "eyebrows": "breadcrumbs",
+    "codeblocks": "dark"
   },
   "fonts": {
     "heading": {
       "family": "Raleway",
-      "weight": 600
+      "weight": 700
     },
     "body": {
       "family": "Raleway",
