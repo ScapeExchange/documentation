@@ -18,6 +18,7 @@
    take channels and are remapped onto these below. */
 :root {
   --scape-page: 11 15 16; /* #0B0F10 */
+  --scape-frame: 4 6 7; /* #040607 navigation, around the content panel */
   --scape-card: 22 24 26; /* #16181A */
   --scape-border: 44 48 51; /* #2C3033 */
   --scape-text: 244 239 230; /* #F4EFE6 ivory */
@@ -152,17 +153,56 @@ a:has(> img.nav-logo)::after {
 
 /* ---------- Page frame and navigation ---------- */
 
-#almond-background-color {
-  background-color: rgb(var(--scape-page)) !important;
+/* Only html paints the page color. Stacking the same color on the backdrop
+   and the scrolling panel can show as two tones on some displays. */
+#almond-background-color,
+#content-container {
+  background-color: transparent !important;
 }
 
+/* The darker frame is the panel's shadow, so the panel itself still shows the
+   page color with no second background behind the scrolling text. */
 #content-container {
+  box-shadow: 0 0 0 100vmax rgb(var(--scape-frame));
   border-color: rgb(var(--scape-border) / 0.6) !important;
   border-radius: var(--scape-radius-lg);
 }
 
 [data-layout-item='sidebar'] .sidebar-title {
   font-weight: 700;
+}
+
+/* The phone menu matches the darker frame */
+#mobile-nav {
+  background-color: rgb(var(--scape-frame));
+}
+
+/* One vertical rhythm: titles and links are 34px apart, sections 46px */
+.sidebar-group-header {
+  margin-bottom: 8px;
+}
+
+.sidebar-group > li + li {
+  margin-top: 2px;
+}
+
+.sidebar-group > li {
+  margin-bottom: 0;
+}
+
+div:has(> .sidebar-group-header) + div:has(> .sidebar-group-header) {
+  margin-top: 20px;
+}
+
+/* Line the search box up with the top of the content panel */
+@media (min-width: 1024px) {
+  #sidebar-content > div {
+    padding-top: 0;
+  }
+
+  #navigation-items > div {
+    padding-top: 16px;
+  }
 }
 
 [data-layout-item='sidebar'] li a,
