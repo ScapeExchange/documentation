@@ -1,39 +1,63 @@
 ---
 title: Funding
 sidebarTitle: Funding
-description: Funding rate mechanics.
+description: The payment that keeps the perpetual near its index.
 ---
 
-## Overview
+Funding is an hourly payment between longs and shorts. When SHCU trades above the oracle price, longs pay shorts. When it trades below, shorts pay longs. The payment rewards traders for closing the gap.
 
-Funding keeps the perp aligned with the oracle through periodic peer-to-peer transfers. When
-the perp trades above the oracle, longs pay shorts; when it trades below, shorts pay longs.
-Funding is paid **hourly** on the mark/index spread and settles to each position holder's
-margin balance every hour.
+Hyperliquid calculates and settles funding. Scape supplies the [oracle price](/market-mechanics/oracle-price) it is measured against and takes no part of the payment.
 
-## Technical Details
+## How the rate is set
+
+The rate starts from the premium, which is the gap between the order book and the oracle. Hyperliquid samples it every 5 seconds and averages it over the hour.
+
+$$
+P = \frac{\text{impact mid}}{\text{oracle price}} - 1
+$$
+
+A small interest component is added within a clamp. The result is an 8-hour rate, scaled by the market's multiplier and paid in hourly parts.
+
+$$
+F_{\text{hourly}} = \left(P + \text{clamp}(r - P,\ -k,\ k)\right) \times \text{multiplier} \div 8
+$$
+
+$$
+\text{payment} = \text{size} \times \text{oracle price} \times F_{\text{hourly}}
+$$
 
 | Parameter | Value |
 | --- | --- |
-| Interval | Hourly |
-| Mechanics | Hyperliquid standard perpetual funding |
-| Interest component | 0.001% per 8 hours (0.00001) |
-| Rate scaling | None — the standard rate applies unscaled |
+| Payment | Hourly |
+| Multiplier | 0.5 |
+| Hourly cap | 0.5% |
+| Price used for payment | Oracle price |
 
-The funding rate combines the average premium of the perp relative to the oracle with a
-clamped interest component, under standard Hyperliquid perpetual mechanics — see
-[Hyperliquid's documentation](https://hyperliquid.gitbook.io/hyperliquid-docs) for the full
-formula. Funding accrues on position notional and is exchanged between longs and shorts:
+The multiplier halves the rate. It applies whether the onshore session is open or closed.
 
-$$
-\text{payment} = \text{position size} \times \text{oracle price} \times F
-$$
+### Example
 
-## Off-Hours Funding
+You are long 1 SHCU. The oracle price is 80,000 and the order book holds at 80,400 for the hour. Assume an interest rate `r` of 0.001% and a clamp `k` of 0.03%.
 
-Funding continues hourly in every oracle regime — active, stale hold, bounded discovery, and
-holiday hold. When the external assessment is dark, the premium term is the economic tether
-between the order book and the published oracle: as the perp mark drifts from the discovery
-reference, the premium widens and funding flows from the rich side to the cheap side. The
-discovery band caps the published oracle, and therefore the funding reference. On reopen, any
-remaining dislocation converges through normal trading and funding.
+1. The premium is 80,400 / 80,000 − 1 = 0.50%.
+2. The clamp takes off 0.03%, which leaves an 8-hour rate of 0.47%.
+3. The multiplier halves it to 0.235%.
+4. One hour is an eighth of that, or about 0.0294%.
+5. You pay 80,000 × 0.0294% = 23.50 USDC to shorts.
+
+<Note>
+  The interest rate and clamp in this example are illustrative. Check the live values on Hyperliquid before estimating a cost.
+</Note>
+
+## Session open
+
+The oracle is the SMM print, so funding charges the gap between SHCU and the onshore price. The oracle does not move toward the order book. Funding continues until SHCU converges or the onshore price moves.
+
+## Session closed
+
+The oracle moves toward the order book, so the premium shrinks as it catches up. If the order book holds steady, about 14% of the starting premium is left after 1 hour and 2% after 2 hours.
+
+Funding stays high in two cases:
+
+- **The oracle reaches its limit.** It can no longer follow the order book, so the remaining gap is charged in full.
+- **A public holiday.** The oracle holds the last SMM print, so the whole move since that print counts as premium.

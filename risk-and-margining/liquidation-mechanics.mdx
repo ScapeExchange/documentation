@@ -1,42 +1,36 @@
 ---
-title: Liquidation Mechanics
-sidebarTitle: Liquidation Mechanics
-description: How liquidations are triggered and executed.
+title: Liquidation
+sidebarTitle: Liquidation
+description: What happens when a position runs short of margin.
 ---
 
-As a HIP-3 market, Scape inherits liquidation from HyperCore. Detailed mechanics are in
-Hyperliquid's documentation on
-[liquidations](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations) and
-[auto-deleveraging](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/auto-deleveraging).
+A position is liquidated when its collateral plus unrealized P&L falls below the [maintenance margin](/risk-and-margining/margin-modes#maintenance-margin). Hyperliquid runs the process on HyperCore.
 
-## How Liquidations Work
+1. The [mark price](/market-mechanics/mark-price) moves against the position until it falls below maintenance margin.
+2. Hyperliquid sends market orders to close the position. It may close in parts, depending on available liquidity.
+3. If the order book cannot absorb the position, [auto-deleveraging](/risk-and-margining/auto-deleveraging) is the last step.
 
-A liquidation occurs when a trader's account equity falls below the
-[maintenance margin](/risk-and-margining/margin-modes). The position is then closed via market
-order; partial fills depend on available liquidity.
+Because margin is isolated, only the collateral behind that position is at risk. See Hyperliquid's [liquidation docs](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations) for the full process.
 
-Liquidations use the **mark price** — Scape positions use the Scape relayer
-[mark price](/market-mechanics/mark-price), which is the median of the oracle, the basis-adjusted
-oracle, and the order-book median.
-
-Because Scape markets are [isolated only](/risk-and-margining/margin-modes), a liquidation is
-confined to the affected position and does not draw on collateral held against other markets.
-
-## Computing Liquidation Price
-
-The estimated liquidation price shown at entry may differ from the actual price as liquidity
-shifts. The formula is:
+## Liquidation price
 
 $$
-\text{liq price} = \text{price} - \text{side} \times \frac{\text{margin available}}{\text{position size}} \times \frac{1}{1 - l \cdot \text{side}}
+\text{liquidation price} = \text{price} - \text{side} \times \frac{\text{margin available}}{\text{size}} \times \frac{1}{1 - l \times \text{side}}
 $$
 
-where `l = 1 / maintenance_leverage` and `side` is +1 for longs, −1 for shorts.
+Here `l` is 1 / maintenance leverage, and `side` is 1 for a long and −1 for a short.
 
-## Off-Hours
+### Example
 
-Margining and liquidations remain live around the clock against the protocol-determined mark,
-including while the external assessment is dark. The discovery band caps the published oracle
-and the funding reference, while the mark can follow the order book through the basis term.
-On reopen, remaining dislocation converges through normal trading and
-[funding](/market-mechanics/funding).
+1. You buy 0.1 SHCU at 80,000 with 5x leverage and post 1,600 USDC.
+2. Maintenance margin is 10% of notional, or 800 USDC at entry.
+3. The margin available is 1,600 − 800 = 800 USDC.
+4. Your liquidation price is 80,000 − (800 / 0.1) × (1 / 0.9) = 71,111.
+
+<Note>
+  The liquidation price shown when you open a position is an estimate. Funding payments and changes in margin will move it.
+</Note>
+
+## Off-hours
+
+Liquidations run 24/7, including while the onshore session is closed. The mark price can follow the order book beyond the oracle's off-hours limit, so a position can be liquidated before the onshore market reopens.

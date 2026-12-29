@@ -1,88 +1,71 @@
 ---
-title: Oracle Price
-sidebarTitle: Oracle Price
-description: How Scape sources and uses oracle prices.
+title: Oracle price
+sidebarTitle: Oracle price
+description: Where the index price comes from, open and closed.
 ---
 
-The oracle serves two functions:
+The oracle price is the market's index. It is the reference for [funding](/market-mechanics/funding) and an input to the [mark price](/market-mechanics/mark-price).
 
-1. The reference price for funding.
-2. A direct input to the mark price.
+For SHCU, the oracle is always in CNY per metric ton. No FX rate or offshore price enters it at any point.
 
-Scape extends a commodity oracle to operate 24/7, beyond the trading sessions of the
-underlying regional market. When the underlying market is open, the oracle follows the
-external assessment print. When it is closed, a bounded discovery mechanism takes over. The
-regime in force is identified on every update, so an externally derived value always remains
-distinguishable from a Scape-calculated off-hours value.
+## When the session is open
 
-## Reference-Price Regimes
+The oracle is the SMM print, unchanged. Prints arrive about every 500 milliseconds, and Scape applies no smoothing to them. The order book has no influence on the oracle during the session.
 
-| Regime | Trigger | Oracle treatment |
+If prints stop arriving during a session, the oracle holds its last value for up to 60 seconds. After that it switches to off-hours discovery until SMM resumes.
+
+## When the session is closed
+
+SHCU keeps trading after the onshore market closes. The oracle starts from the last SMM print and moves gradually toward the middle of Scape's own order book.
+
+1. **Anchor.** The last valid SMM print becomes the starting point.
+2. **Follow.** The oracle moves toward the order book on a 30-minute lookback. This smooths out short-lived moves.
+3. **Limit.** Each update can move the oracle by at most 50 bps, and the total move must stay within 400 bps of the anchor.
+4. **Re-anchor.** If the oracle covers 90% of the distance to a limit, that limit becomes the new anchor. This can happen twice in each direction per closure.
+
+Once both re-anchors in a direction are used, the limit is final until the session reopens. The furthest the oracle can move in one closure is about +12.5% or −11.5%.
+
+The order book price used here is the impact mid. It is the average of the prices at which a set amount could be bought and sold.
+
+### Example
+
+The last SMM print is 80,000. The order book trades at 81,600 and stays there.
+
+| Time after close | Share of the gap closed | Oracle price |
 | --- | --- | --- |
-| Active passthrough | Assessment window open and the external value is fresh (age ≤ 5 s) | Oracle derived directly from the latest valid external print |
-| Stale hold | Window open, but the external value is stale | Previous oracle held for up to a 60-second stale budget |
-| Bounded discovery | Window closed, or staleness exceeds 60 s | Scape calculates a separately identified off-hours reference |
-| Holiday hold | Public holiday in the underlying market | Oracle held flat at the last active-session value |
+| 30 minutes | 63% | 81,011 |
+| 1 hour | 86% | 81,383 |
+| 2 hours | 98% | 81,571 |
 
-## External Pricing
+## Public holidays
 
-The oracle is derived from composite spot assessments published by Scape's reporter network.
-[SEDA Protocol](https://seda.xyz) validates and pushes the price to Hyperliquid every ~3
-seconds. No FX conversion is applied — the oracle is quoted in the underlying market's local
-currency end to end.
+On extended public holidays the oracle holds the last SMM print. SHCU continues to trade, and the gap between the order book and the oracle appears in funding.
 
-While the assessment is publishing and fresh, the externally derived local-currency price is
-transmitted as the oracle price. A fresh external value is never replaced with local
-discovery merely because it is unchanged or because the local book indicates a different
-price.
+## At the reopen
 
-## Off-Hours Pricing
+The oracle returns to the SMM print on the first fresh update. If the order book has drifted from where the onshore market reopens, the oracle moves to the new print in a single step.
 
-Regional markets close overnight, on weekends, and on public holidays — sometimes for
-multiple consecutive days. During closure the perp keeps trading, and the oracle follows a
-deterministic discovery sequence:
+<Note>
+  A reopen can move the mark price and trigger liquidations. See [Risks](/risk-and-margining/risks).
+</Note>
 
-1. **Anchor** at the last valid active-session oracle.
-2. **Observe** the Scape order-book impact mid as the local target — it is never relabeled
-   as an external assessment.
-3. **Smooth** movement with a continuous-time EMA over a 6-hour lookback.
-4. **Clamp** each update to a maximum move of 50 bps.
-5. **Bound** cumulative movement within a 400 bps band around the current reference.
-6. **Re-anchor** at 90% of band distance — the reference re-anchors to the edge and a new
-   band forms.
-7. **Cap** after two re-anchors per direction — the final band edge becomes a hard cap until
-   active pricing resumes.
-
-The Hyperliquid order book drives discovery during the closure. On the first fresh external
-print, the oracle returns immediately to active passthrough, and any dislocation between the
-perp and the fresh print converges through normal trading and
-[funding](/market-mechanics/funding).
-
-On public holidays the oracle does not run discovery: it holds flat at the last
-active-session value with a 0 bps band.
-
-## Current Parameters
+## Parameters
 
 | Parameter | Value |
 | --- | --- |
-| Freshness threshold | 5 seconds |
-| Stale-hold budget | 60 seconds |
-| EMA lookback | 6 hours |
-| Per-update clamp | 50 bps |
-| Cumulative band | 400 bps |
-| Re-anchor trigger | 90% of band distance |
-| Re-anchor budget | 2 per direction |
-| Holiday band | 0 bps |
-| Maximum off-hours excursion | ≈ +12.5% / −11.5% |
+| Print treated as stale after | 5 seconds |
+| Hold time before discovery | 60 seconds |
+| Off-hours lookback | 30 minutes |
+| Limit per update | 50 bps |
+| Limit from the anchor | 400 bps |
+| Re-anchor point | 90% of the limit |
+| Re-anchors per closure | 2 in each direction |
+| Holiday limit | 0 bps, oracle holds |
 
-Parameters are deployer-controlled and may be assigned separately per market. The active
-anchor, clamp, band, and consumed re-anchors are observable in operational feed metadata
-during discovery.
+<Note>
+  Parameters are set per market and may change.
+</Note>
 
-## Governance
+## Oversight
 
-- Oracle updates are signed by dedicated sub-deployer keys authorized only for oracle pushes;
-  the deployer master key is not used for routine updates. Two sub-deployer keys are
-  authorized to support rotation and failover.
-- The deployer stake is 500,000 HYPE, slashable on misconduct via stake-weighted validator
-  vote.
+Oracle updates are signed by keys authorized for oracle updates only. Hyperliquid requires every HIP-3 deployer to stake 500,000 HYPE on mainnet. Validators can vote to slash that stake for malicious operation.

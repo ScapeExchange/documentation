@@ -1,0 +1,74 @@
+---
+title: SHCU
+sidebarTitle: SHCU
+description: A perpetual future on onshore copper.
+---
+
+SHCU is a perpetual future on the onshore physical spot copper benchmark. The index is quoted in CNY per metric ton. Margin and P&L are in USDC.
+
+SHCU has no expiry, so there are no contracts to roll. It never settles into physical metal.
+
+<Note>
+  SHCU is live on testnet. Mainnet is planned for Q1 2027.
+</Note>
+
+## The index
+
+The index is co-built with [SMM](https://www.metal.com), an established pricing provider across industrial metals, battery materials and rare earths. SMM administers and publishes it. Scape's license is exclusive for the copper benchmark and runs for two years.
+
+Two inputs make the benchmark continuous:
+
+- **Onshore futures books** give the index sub-second resolution during the session.
+- **A physical premium or discount** calibrates it to delivered spot.
+
+The index stays close to onshore futures. From September 2025 to September 2026 the median daily spread was about +4 bps.
+
+## P&L in USDC
+
+SHCU is a quanto contract. The price is in CNY and the payout is in USDC, with no FX conversion. A move of one CNY in the index pays one USDC per unit of size.
+
+$$
+\text{PnL (USDC)} = \text{size} \times (\text{exit price} - \text{entry price})
+$$
+
+Example:
+
+1. You buy 0.1 SHCU at 80,000.
+2. The index rises to 80,500.
+3. You close the position and receive 0.1 × 500 = 50 USDC, before fees and funding.
+
+<Note>
+  One unit of SHCU at 80,000 is a position of 80,000 USDC. That is larger than the dollar value of one ton of copper. Size a hedge by its USDC notional rather than by tonnage.
+</Note>
+
+## Trading hours
+
+SHCU trades 24/7. The onshore session decides where the oracle price comes from. While the session is open, the oracle is the SMM print. While it is closed, the oracle follows [off-hours discovery](/market-mechanics/oracle-price#when-the-session-is-closed).
+
+| Onshore session | Beijing time (UTC+8) | UTC |
+| --- | --- | --- |
+| Morning 1 | 09:00 to 10:15 | 01:00 to 02:15 |
+| Morning 2 | 10:30 to 11:30 | 02:30 to 03:30 |
+| Afternoon | 13:30 to 15:00 | 05:30 to 07:00 |
+| Night | 21:00 to 01:00 | 13:00 to 17:00 |
+
+The onshore session is closed at all other times, including weekends and public holidays.
+
+## Contract specifications
+
+| Parameter | Value |
+| --- | --- |
+| Underlying | Onshore physical spot copper, SMM index |
+| Quote | CNY per metric ton |
+| Settlement | USDC |
+| Venue | Hyperliquid, through a third-party HIP-3 deployer |
+| Margin | Isolated only |
+| Maximum leverage | 5x, lower for [larger positions](/risk-and-margining/margin-modes#leverage) |
+| Size precision | 0.00001 |
+| Minimum order | $10 |
+| Open interest cap | $10 million |
+| Funding | Hourly |
+
+<Note>
+  Leverage, size precision and open interest cap are testnet settings as of 29 December 2026. They may change before mainnet.
+</Note>

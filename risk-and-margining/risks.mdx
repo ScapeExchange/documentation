@@ -1,0 +1,42 @@
+---
+title: Risks
+sidebarTitle: Risks
+description: What to understand before you trade.
+---
+
+Perpetual futures carry a high level of risk, and you can lose all of the margin behind a position. The sections below cover the main risks of trading SHCU. The list is not exhaustive.
+
+## Liquidation risk
+
+Leverage increases both gains and losses. At 5x, a move of about 11% against you is enough to liquidate a position, before funding. See [Liquidation](/risk-and-margining/liquidation-mechanics).
+
+## Off-hours and reopen risk
+
+While the onshore session is closed, the price comes from Scape's order book. Liquidity can be thinner, and prices can move without an outside reference.
+
+When the session reopens, the oracle returns to the SMM print in a single step. If the two prices differ, the mark price can move quickly and trigger liquidations.
+
+## Funding risk
+
+Funding changes every hour and can add up over a long holding period. It can stay high when the oracle reaches its off-hours limit or holds through a public holiday. See [Funding](/market-mechanics/funding).
+
+## Hedging risk
+
+SHCU can trade above or below the SMM index, so a hedge may not match your physical exposure exactly. Premiums specific to your grade, location or contract terms are not covered.
+
+SHCU also pays out in USDC with no FX conversion. If your costs are in CNY, you remain exposed to the exchange rate on your profit or loss.
+
+## Oracle risk
+
+SHCU depends on SMM to publish the benchmark and on SEDA to deliver it. Oracle-related risks include:
+
+- Late or incorrect prints
+- Outages in the data feed
+- Attempts to move the order book while the session is closed
+- Errors in oracle configuration
+
+The [limits on the oracle](/market-mechanics/oracle-price) reduce the effect of these events. They do not remove the risk.
+
+## Platform risk
+
+SHCU runs on Hyperliquid through a third-party HIP-3 deployer. An outage, software fault or change at either one can affect trading, margin or access to funds.

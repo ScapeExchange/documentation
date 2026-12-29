@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "almond",
   "name": "SCAPE",
-  "description": "Step-by-step guides for every product—platform setup, analytics, and integrations in one place.",
+  "description": "Onchain markets for the physical economy, starting with SHCU, a perpetual future on onshore copper.",
   "colors": {
     "primary": "#FF7A52",
     "light": "#FF7A52",
@@ -37,7 +37,13 @@
     }
   },
   "contextual": {
-    "options": ["copy", "view", "assistant", "mcp", "add-mcp"]
+    "options": [
+      "copy",
+      "view",
+      "assistant",
+      "mcp",
+      "add-mcp"
+    ]
   },
   "navigation": {
     "directory": "card",
@@ -47,11 +53,20 @@
         "icon": "book-open",
         "expanded": true,
         "pages": [
-          "index"
+          "index",
+          "overview/onshore-copper"
         ]
       },
       {
-        "group": "Market Mechanics",
+        "group": "Markets",
+        "icon": "coins",
+        "expanded": true,
+        "pages": [
+          "markets/shcu"
+        ]
+      },
+      {
+        "group": "Market mechanics",
         "icon": "activity",
         "expanded": true,
         "pages": [
@@ -64,22 +79,14 @@
         ]
       },
       {
-        "group": "Assets",
-        "icon": "coins",
-        "expanded": true,
-        "pages": [
-          "assets/commodities",
-          "assets/fx"
-        ]
-      },
-      {
-        "group": "Risk & Margining",
+        "group": "Risk and margin",
         "icon": "shield",
         "expanded": true,
         "pages": [
           "risk-and-margining/margin-modes",
           "risk-and-margining/liquidation-mechanics",
-          "risk-and-margining/auto-deleveraging"
+          "risk-and-margining/auto-deleveraging",
+          "risk-and-margining/risks"
         ]
       }
     ]
@@ -100,5 +107,15 @@
     "socials": {
       "x": "https://x.com/Scape_Exchange"
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/assets/commodities",
+      "destination": "/markets/shcu"
+    },
+    {
+      "source": "/assets/fx",
+      "destination": "/markets/shcu"
+    }
+  ]
 }

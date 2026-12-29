@@ -1,33 +1,26 @@
 ---
 title: Fees
 sidebarTitle: Fees
-description: Fee structure and calculation.
+description: What you pay to trade.
 ---
 
-## Base Fees
+You pay a fee on each trade, based on its notional value. The rate depends on whether your order adds liquidity to the book or takes it.
 
-Scape uses the HIP-3 standard fee schedule:
-
-| Side | Rate |
+| Order type | Base rate |
 | --- | --- |
 | Maker | 0.030% |
 | Taker | 0.090% |
 
-Fees are split **50/50** between the Hyperliquid protocol and the Scape deployer.
+Fees are split equally between Hyperliquid and the HIP-3 deployer.
 
-Fee tiers are based on rolling volume and assessed in UTC; Hyperliquid staking discounts apply.
-See [Hyperliquid's documentation](https://hyperliquid.gitbook.io/hyperliquid-docs) for the full
-tier schedule and staking discounts.
+Your rate falls as your rolling 14-day volume grows. Staking HYPE lowers it further. See Hyperliquid's [fee schedule](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/fees) for each tier.
 
-## Market-Maker Rebates
+[Funding](/market-mechanics/funding) is separate. It is paid between traders, and no fee is taken from it.
 
-Scape operates a separate market-maker program that returns a share of the deployer's taker
-fee to qualifying makers, with tiers on rolling 30-day volume and an uptime requirement. Fills
-during off-hours windows earn a rebate multiplier, since that is when price discovery has the
-least reference signal.
+## Market makers
+
+Scape runs a market-maker program that returns part of the deployer's taker fee to makers who meet volume and uptime requirements. Fills made while the onshore session is closed earn a higher rebate, because the market has less outside reference at those times.
 
 <Note>
-  Detailed market-maker tiers, rebate rates, and onboarding terms are covered in Scape's
-  Market Maker Specification and are not part of the public protocol docs. Contact the Scape
-  team for the spec.
+  Rebate tiers and terms are in Scape's Market Maker Specification. Contact the Scape team for a copy.
 </Note>

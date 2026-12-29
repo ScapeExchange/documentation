@@ -1,42 +1,32 @@
 ---
 title: Overview
 sidebarTitle: Overview
-description: Introduction to Scape's market mechanics.
+description: How a Scape market is priced and run.
 ---
 
-A perpetual contract ("perp") lets traders speculate on an asset's price with no fixed expiry.
-A funding mechanism keeps the contract price aligned with the underlying. Scape lists perps
-on regional commodity markets.
+A perpetual future lets you hold a position in an asset with no expiry date. Because it never settles into the asset, it needs another way to stay close to the asset's price. That mechanism is [funding](/market-mechanics/funding), a regular payment between longs and shorts.
 
-Scape perps are quanto contracts. The oracle is quoted in the underlying market's local
-currency; margin and settlement are in USDC. No FX conversion is applied at any point. P&L is
-paid in USDC against the change in the local-currency oracle price.
+## Three prices
 
-## What Hyperliquid Handles
+Each Scape market uses three prices, and each has a separate job.
 
-Listed on Scape's HIP-3 deployment, matching, order types, funding, liquidations, and
-auto-deleveraging are managed by HyperCore.
+| Price | What it does |
+| --- | --- |
+| [Oracle price](/market-mechanics/oracle-price) | Sets the index. Funding is measured against it. |
+| [Mark price](/market-mechanics/mark-price) | Sets margin, liquidation and unrealized P&L. |
+| [External price](/market-mechanics/external-price) | Records the latest SMM print. |
 
-## What Scape Handles
+## Who discovers the price
 
-Three components are bespoke to Scape: the **oracle price**, the **mark price**, and the
-**external price**. The relayer computes these for each market and broadcasts updates to
-HyperCore. Scape uses [SEDA Protocol](https://seda.xyz) to validate and push updates to
-Hyperliquid every ~3 seconds, with no FX conversion.
+The answer depends on the onshore session:
 
-## Quanto Payoff
+- **Session open:** The onshore market discovers the price, and the SMM print carries it to the oracle.
+- **Session closed:** Scape's order book discovers the price, and the oracle moves toward it within fixed limits.
 
-There is no contract multiplier. P&L is the position quantity times the change in the
-local-currency oracle price, paid one-for-one in USDC:
+## Who runs what
 
-$$
-\text{PnL (USDC)} = \text{quantity} \times \Delta P_{\text{local}}
-$$
+**SMM** administers and publishes the benchmark.
 
-One unit of local-currency price movement pays one USDC per contract. No FX conversion is
-applied — a trader takes a view on the local-currency price and is paid in dollars on the
-move. Position notional is $|\text{quantity}| \times \text{contract price}$, expressed in
-USDC.
+**Scape** designs the market, including how the oracle behaves off-hours. [SEDA](https://seda.xyz) validates each price and delivers it to Hyperliquid about every 3 seconds.
 
-Per-market ticks, quantity precision, leverage, and other contract specifications are listed
-under [Commodities](/assets/commodities).
+**Hyperliquid** matches orders and handles margin, funding, liquidation and auto-deleveraging on HyperCore.

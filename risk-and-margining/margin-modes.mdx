@@ -1,45 +1,43 @@
 ---
-title: Margin Modes
-sidebarTitle: Margin Modes
-description: Available margin modes and how they work.
+title: Margin
+sidebarTitle: Margin
+description: The collateral behind each position.
 ---
 
-Scape inherits its margining from HyperCore. All Scape markets are **isolated margin only**.
-Collateral is confined to a single position, so a loss in one market cannot cascade into
-another.
+Margin is the USDC you post to hold a position. Scape markets use isolated margin only. Each position has its own collateral, so a loss in one market cannot draw on the collateral behind another.
 
-## Initial Margin and Leverage
+## Leverage
 
-Leverage can be set to any integer from 1 up to the market maximum. Maximum leverage is
-tiered: each market defines position-notional tiers, and the maximum steps down as notional
-grows. Per-market maximums are listed under [Commodities](/assets/commodities). The margin
-required to open a position is:
+You choose your leverage when you open a position. The margin required is:
 
 $$
-\text{initial margin} = \frac{\text{position size} \times \text{mark price}}{\text{leverage}}
+\text{initial margin} = \frac{\text{size} \times \text{mark price}}{\text{leverage}}
 $$
 
-Leverage is checked only when opening a position. Afterward, the trader is responsible for
-monitoring leverage usage to avoid liquidation. Margin can be added or removed post-open, and
-unrealized P&L counts as additional margin.
+Example: 0.1 SHCU at a mark price of 80,000 is an 8,000 USDC position. At 5x leverage it requires 1,600 USDC.
 
-## Maintenance Margin
+Maximum leverage falls as the position grows:
 
-The maintenance margin is the minimum collateral needed to avoid
-[liquidation](/risk-and-margining/liquidation-mechanics). When account equity (collateral plus
-P&L) falls below it, the position is liquidated.
+| SHCU position notional | Maximum leverage |
+| --- | --- |
+| Up to $400,000 | 5x |
+| $400,000 to $1 million | 3x |
+| Above $1 million | 1x |
 
-At each notional tier, the maintenance margin rate is half the initial margin rate at that
-tier's maximum leverage. Maintenance margin is computed as
+<Note>
+  These are testnet settings as of 29 December 2026. They may change before mainnet.
+</Note>
 
-$$
-\text{maintenance margin} = \text{MMR} \times \text{notional} - \text{deduction}
-$$
+Leverage is checked only when you open or increase a position. After that, you need to monitor it yourself. You can add margin to an open position at any time. You cannot withdraw margin until the position is reduced or closed.
 
-with per-tier deductions chosen so the schedule is continuous across tier boundaries.
+## Maintenance margin
 
-## Position Limits
+Maintenance margin is the minimum collateral a position needs to stay open. It is half of the initial margin at maximum leverage. For a SHCU position in the 5x tier, that is 10% of notional.
 
-Each market caps the position any one account can hold as a fraction of its open-interest cap.
-The limit graduates with market-maker tier — see Scape's Market Maker Specification for the
-schedule.
+If your collateral plus unrealized P&L falls below this level, the position is [liquidated](/risk-and-margining/liquidation-mechanics).
+
+Larger positions apply each tier's rate only to the notional inside that tier, so the requirement rises smoothly.
+
+## Position limits
+
+Each market caps the position one account can hold, as a share of the market's open interest cap. Market makers can qualify for a higher limit.

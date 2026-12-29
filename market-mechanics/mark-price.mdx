@@ -1,31 +1,34 @@
 ---
-title: Mark Price
-sidebarTitle: Mark Price
-description: How mark prices are computed and applied.
+title: Mark price
+sidebarTitle: Mark price
+description: The price used for margin and liquidation.
 ---
 
-The mark price is used for margining, liquidations, stop/limit triggers, and unrealized P&L.
+The mark price values your open position. It sets margin, liquidation, unrealized P&L and the trigger for stop and limit orders.
 
-Scape's pushed mark input is the **median** of three components:
+## How it is calculated
 
-1. The oracle price.
-2. The oracle price plus **basis** — a 150-second EWMA of the order-book impact mid relative
-   to the oracle.
-3. The venue mark derived from the order book.
+The mark price is the median of three values:
 
-The relayer pushes this input on-chain. HyperCore determines the final mark under current
-protocol rules using the pushed inputs and its own book-derived mark, including movement
-clamps and stale-input fallbacks.
+1. **The oracle price.**
+2. **The oracle price plus basis.** Basis is the average gap between the order book and the oracle, weighted over 150 seconds.
+3. **The book price.** This is the median of the best bid, best ask and last trade.
+
+Scape submits the first two. Hyperliquid calculates the third and takes the median. A single bad value cannot set the mark alone, because the median discards the highest and lowest.
+
+### Example
+
+1. The oracle price is 80,000.
+2. The order book has averaged 100 above the oracle, so the second value is 80,100.
+3. A large order briefly pushes the book price to 80,900.
+4. The mark price is the middle value, 80,100.
+
+## Off-hours
+
+The calculation is the same when the onshore session is closed. The basis lets the mark follow the order book even when the oracle has reached its [off-hours limit](/market-mechanics/oracle-price#when-the-session-is-closed).
+
+Basis affects the mark only. It never changes the oracle.
 
 <Note>
-  The final mark determination is fixed by Hyperliquid and is **not deployer-configurable**.
-  Scape sets the oracle and pushed inputs that feed it, not the mark methodology.
+  Hyperliquid limits each mark price update to a 1% move. After a large jump, the mark can take several updates to catch up.
 </Note>
-
-## Off-Hours Behavior
-
-During off-hours, the discovery band caps the published
-[oracle price](/market-mechanics/oracle-price) — and with it the funding reference. The basis
-term allows the pushed mark to follow the local order book beyond the oracle band, with
-smoothing. Margining and liquidations remain live against the protocol-determined mark
-throughout.
